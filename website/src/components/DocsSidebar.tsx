@@ -136,7 +136,7 @@ export const DocsSidebar: React.FC = () => {
                             : "text-zinc-400 hover:bg-zinc-900/60 hover:text-zinc-200"
                         }`}
                       >
-                        <span className="truncate">{doc.title}</span>
+                        <span className="whitespace-nowrap">{docId === "overview" ? "Welcome to engressionTS!" : doc.title}</span>
                         {isActive && (
                           <span className="h-1.5 w-1.5 rounded-full bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.9)]" />
                         )}

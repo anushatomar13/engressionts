@@ -4,14 +4,27 @@ import React, { useState } from "react";
 import { notFound } from "next/navigation";
 import { DOCS_DATA } from "@/data/docsData";
 import { CodeBox } from "@/components/CodeBox";
-import { InteractivePlayground } from "@/components/InteractivePlayground";
 import { Sparkles, ArrowLeft, ArrowRight, CheckCircle, Cpu, Code2, ExternalLink, Calculator } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface PageProps {
-  params: Promise<{ id: string }> | { id: string };
+  params: Promise<{ id: string }>;
 }
+
+const MODEL_SOURCE_PATHS: Record<string, string> = {
+  "api-model-enbeats": "src/engressionts/models/enbeats.py",
+  "api-model-enhits": "src/engressionts/models/enhits.py",
+  "api-model-entft": "src/engressionts/models/entft_model.py",
+  "api-model-entide": "src/engressionts/models/entide_model.py",
+  "api-model-entsmixer": "src/engressionts/models/entsmixer_model.py",
+  "api-model-entransformer": "src/engressionts/models/entransformer.py",
+  "api-model-enrnn": "src/engressionts/models/enrnn_model.py",
+  "api-model-enblockrnn": "src/engressionts/models/enblock_rnn_model.py",
+  "api-model-entcn": "src/engressionts/models/entcn_model.py",
+  "api-model-endlinear": "src/engressionts/models/endllinear_model.py",
+  "api-model-ennlinear": "src/engressionts/models/ennlinear_model.py",
+};
 
 // Builtin python types to official docs mapping
 const PYTHON_DOC_LINKS: Record<string, string> = {
@@ -27,15 +40,20 @@ const PYTHON_DOC_LINKS: Record<string, string> = {
 import katex from "katex";
 
 function KaTeXMath({ math, displayMode = false }: { math: string; displayMode?: boolean }) {
+  let html: string | null = null;
   try {
-    const html = katex.renderToString(math, {
+    html = katex.renderToString(math, {
       displayMode,
       throwOnError: false,
     });
-    return <span dangerouslySetInnerHTML={{ __html: html }} />;
-  } catch (err) {
-    return <span>{math}</span>;
+  } catch {
+    html = null;
   }
+
+  if (html !== null) {
+    return <span dangerouslySetInnerHTML={{ __html: html }} />;
+  }
+  return <span>{math}</span>;
 }
 
 function FormattedText({ text, onToggleSource }: { text: string; onToggleSource?: () => void }) {
@@ -55,7 +73,7 @@ function FormattedText({ text, onToggleSource }: { text: string; onToggleSource?
               className="ml-2 inline-flex items-center gap-1 text-xs font-mono font-semibold text-purple-400 hover:text-purple-300 bg-purple-950/50 border border-purple-500/30 px-2 py-0.5 rounded hover:bg-purple-900/60 transition-all cursor-pointer"
             >
               <Code2 className="w-3 h-3" />
-              <span>[source]</span>
+              <span>Source Code</span>
             </button>
           );
         }
@@ -138,9 +156,10 @@ export default function DocPage({ params }: PageProps) {
   const [showSource, setShowSource] = useState(false);
 
   // React.use for params promise
-  const resolvedParams = React.use(params as any) as { id: string };
+  const resolvedParams = React.use(params);
   const docId = resolvedParams.id;
   const doc = DOCS_DATA[docId];
+  const sourcePath = MODEL_SOURCE_PATHS[docId] ?? `src/engressionts/models/${doc?.title.toLowerCase() ?? "model"}.py`;
 
   if (!doc) {
     notFound();
@@ -161,22 +180,12 @@ export default function DocPage({ params }: PageProps) {
             <Sparkles className="w-3.5 h-3.5" />
             <span>{doc.category.replace("-", " ")}</span>
           </div>
-
-          {doc.sourceCode && (
-            <button
-              onClick={() => setShowSource(!showSource)}
-              className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-purple-950/40 px-3 py-1.5 text-xs font-mono font-semibold text-purple-300 hover:bg-purple-900/50 hover:text-purple-200 transition-all cursor-pointer shadow-[0_0_15px_rgba(168,85,247,0.2)]"
-            >
-              <Code2 className="w-3.5 h-3.5 text-purple-400" />
-              <span>{showSource ? "Hide Source Code" : "View Source Code [source]"}</span>
-            </button>
-          )}
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">{doc.title}</h1>
-        <p className="mt-2 text-zinc-400 text-sm sm:text-base leading-relaxed">
+        <div className="mt-2 text-zinc-400 text-sm sm:text-base leading-relaxed">
           <FormattedText text={doc.description} />
-        </p>
+        </div>
       </div>
 
       {/* SOURCE CODE VIEWER MODAL / COLLAPSIBLE */}
@@ -201,7 +210,7 @@ export default function DocPage({ params }: PageProps) {
                 Close [x]
               </button>
             </div>
-            <CodeBox code={doc.sourceCode} language="python" title={`src/engressionts/models/${doc.title.toLowerCase()}.py`} />
+            <CodeBox code={doc.sourceCode} language="python" title={sourcePath} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -211,12 +220,12 @@ export default function DocPage({ params }: PageProps) {
         {doc.content.map((block, idx) => {
           if (block.type === "markdown" && block.text) {
             return (
-              <p key={idx} className="text-zinc-300 leading-relaxed text-sm sm:text-base">
+              <div key={idx} className="text-zinc-300 leading-relaxed text-sm sm:text-base">
                 <FormattedText
                   text={block.text}
                   onToggleSource={doc.sourceCode ? () => setShowSource(!showSource) : undefined}
                 />
-              </p>
+              </div>
             );
           }
 
@@ -256,7 +265,7 @@ export default function DocPage({ params }: PageProps) {
                 {block.variables && block.variables.length > 0 && (
                   <div className="mt-2.5 pt-1.5 border-t border-zinc-900/80 space-y-1">
                     <span className="text-[9px] font-mono uppercase tracking-widest text-purple-400 font-semibold block mb-1">Variables & Mathematical Notation:</span>
-                    {block.variables.map((v: any, vIdx: number) => (
+                    {block.variables.map((v: { symbol: string; description: string }, vIdx: number) => (
                       <div key={vIdx} className="flex items-start space-x-1.5 text-[11px] text-zinc-300">
                         <span className="font-bold text-purple-300 bg-purple-950/70 border border-purple-500/30 px-1 py-0.5 rounded font-mono text-[10px] flex-shrink-0">
                           <FormattedText text={v.symbol.startsWith("$") || v.symbol.includes("\\") ? (v.symbol.startsWith("$") ? v.symbol : `$${v.symbol}$`) : `$${v.symbol}$`} />
@@ -292,22 +301,15 @@ export default function DocPage({ params }: PageProps) {
 
           if (block.type === "code" && block.code) {
             return (
-              <div key={idx} className="relative group">
-                {block.hasSource && doc.sourceCode && (
-                  <div className="absolute top-3 right-20 z-10">
-                    <button
-                      onClick={() => setShowSource(!showSource)}
-                      className="text-[11px] font-mono font-semibold text-purple-300 hover:text-purple-200 bg-purple-950/80 border border-purple-500/40 px-2.5 py-1 rounded-md transition-all shadow-md cursor-pointer"
-                    >
-                      [source]
-                    </button>
-                  </div>
-                )}
-                <CodeBox
-                  code={block.code}
-                  language={block.language || "python"}
-                />
-              </div>
+              <CodeBox
+                key={idx}
+                code={block.code}
+                language={block.language || "python"}
+                onToggleSource={
+                  block.hasSource && doc.sourceCode ? () => setShowSource(!showSource) : undefined
+                }
+                isSourceOpen={showSource}
+              />
             );
           }
 
@@ -361,10 +363,6 @@ export default function DocPage({ params }: PageProps) {
                 )}
               </div>
             );
-          }
-
-          if (block.type === "playground") {
-            return <InteractivePlayground key={idx} />;
           }
 
           return null;

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Terminal as TerminalIcon, Sparkles, CheckCircle2 } from "lucide-react";
+import { Terminal as TerminalIcon, CheckCircle2 } from "lucide-react";
 
 interface TerminalTypingIntroProps {
   isLanding: boolean;
@@ -21,8 +21,8 @@ export const TerminalTypingIntro: React.FC<TerminalTypingIntroProps> = ({
 
   // 4 Feature sentences with '>' bullet points
   const featureSentences = [
-    "> Deep Distributional Forecasting: Energy Score calibration with model-intrinsic uncertainty quantification.",
-    "> 11 Built-in Neural Architectures: N-BEATS, N-HiTS, TFT, TiDE, Transformers, TSMixer, DLinear, NLinear, TCN, RNN, & BlockRNN.",
+    "> Deep Distributional Forecasting: Energy Score optimization with model-intrinsic uncertainty quantification.",
+    "> Built-in Neural Architectures: N-BEATS, N-HiTS, TFT, TiDE, Transformers, TSMixer, DLinear, NLinear, TCN, RNN, & BlockRNN.",
     "> Flexible Noise Modeling: Target noise injection with Gaussian, Uniform, & custom distributions.",
     "> PyTorch Lightning Engine: Scalable multi-GPU/CPU training pipelines & automated logging."
   ];
@@ -40,12 +40,14 @@ export const TerminalTypingIntro: React.FC<TerminalTypingIntroProps> = ({
   useEffect(() => {
     if (commandIndex < fullCommand.length) {
       const timeout = setTimeout(() => {
+        const nextIndex = commandIndex + 1;
         setTypedCommand((prev) => prev + fullCommand[commandIndex]);
-        setCommandIndex((prev) => prev + 1);
+        setCommandIndex(nextIndex);
+        if (nextIndex >= fullCommand.length) {
+          setCommandDone(true);
+        }
       }, 60);
       return () => clearTimeout(timeout);
-    } else {
-      setCommandDone(true);
     }
   }, [commandIndex, fullCommand]);
 
@@ -116,9 +118,8 @@ export const TerminalTypingIntro: React.FC<TerminalTypingIntroProps> = ({
     <motion.div
       layout
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`w-full mx-auto transition-all ${
-        isLanding ? "max-w-2xl" : "max-w-xl"
-      }`}
+      className={`w-full mx-auto transition-all ${isLanding ? "max-w-2xl" : "max-w-xl"
+        }`}
     >
       <div className="relative rounded-2xl border border-purple-500/40 bg-zinc-950 p-1 shadow-[0_0_40px_rgba(168,85,247,0.25)]">
         {/* Sleek Terminal Titlebar */}
@@ -132,21 +133,14 @@ export const TerminalTypingIntro: React.FC<TerminalTypingIntroProps> = ({
               bash — engressionts
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-            <span className="text-[11px] font-mono text-purple-300 uppercase tracking-widest font-semibold">
-              Neon Terminal
-            </span>
-          </div>
         </div>
 
         {/* Terminal Screen Body with dynamic height expansion */}
         <motion.div
           layout
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className={`p-6 font-mono text-sm sm:text-base flex flex-col justify-between bg-zinc-950/95 rounded-b-xl transition-all ${
-            isLanding ? "min-h-[220px]" : "min-h-[90px]"
-          }`}
+          className={`p-6 font-mono text-sm sm:text-base flex flex-col justify-between bg-zinc-950/95 rounded-b-xl transition-all ${isLanding ? "min-h-[220px]" : "min-h-[90px]"
+            }`}
         >
           {/* Line 1: Command */}
           <div className="flex items-center space-x-3">

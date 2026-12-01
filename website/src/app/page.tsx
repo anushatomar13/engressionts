@@ -65,17 +65,6 @@ export default function HomePage() {
                   </span>
                 </motion.h1>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-6 text-base sm:text-xl text-zinc-400 font-normal max-w-3xl mx-auto leading-relaxed"
-                >
-                  {/* Unifying state-of-the-art neural forecasting models from{" "}
-                  <strong className="text-zinc-200">Darts</strong> with{" "}
-                  <strong className="text-purple-300">Engression</strong> for calibrated, sample-based uncertainty quantification. */}
-                </motion.p>
-
                 {/* QUICK LINKS ACTION BUTTON BAR */}
                 <motion.div
                   initial={{ opacity: 0, y: 15 }}

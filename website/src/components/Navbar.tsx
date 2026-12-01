@@ -20,7 +20,6 @@ export const Navbar: React.FC = () => {
             <span className="font-mono text-xl font-extrabold tracking-tight text-white group-hover:text-purple-300 transition-colors">
               engression<span className="text-purple-400">ts</span>
             </span>
-            {/* <span className="text-[10px] uppercase font-mono tracking-widest text-purple-400/80">AAAI 2026</span> */}
           </div>
         </Link>
 
@@ -79,6 +78,8 @@ export const Navbar: React.FC = () => {
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="md:hidden text-zinc-400 hover:text-white"
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>

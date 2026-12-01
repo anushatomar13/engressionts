@@ -2,15 +2,23 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Copy, Terminal } from "lucide-react";
+import { Check, Copy, Terminal, Code2 } from "lucide-react";
 
 interface CodeBoxProps {
   code: string;
   language?: string;
   title?: string;
+  onToggleSource?: () => void;
+  isSourceOpen?: boolean;
 }
 
-export const CodeBox: React.FC<CodeBoxProps> = ({ code, language = "python", title }) => {
+export const CodeBox: React.FC<CodeBoxProps> = ({
+  code,
+  language = "python",
+  title,
+  onToggleSource,
+  isSourceOpen = false,
+}) => {
   const [copied, setCopied] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
 
@@ -64,23 +72,38 @@ export const CodeBox: React.FC<CodeBoxProps> = ({ code, language = "python", tit
             {title || (language ? `${language.toUpperCase()}` : "CODE")}
           </span>
         </div>
-        <button
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded-lg border border-zinc-700/60 bg-zinc-800/50 px-2.5 py-1 text-xs font-medium text-zinc-300 transition-all hover:border-purple-500/50 hover:bg-purple-950/30 hover:text-purple-300 active:scale-95"
-          title="Copy to clipboard"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-green-400" />
-              <span className="text-green-400">Copied!</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5 text-zinc-400 group-hover:text-purple-400" />
-              <span>Copy</span>
-            </>
+        <div className="flex items-center gap-2">
+          {onToggleSource && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSource();
+              }}
+              className="flex items-center gap-1.5 rounded-lg border border-purple-500/40 bg-purple-950/60 px-2.5 py-1 text-xs font-mono font-semibold text-purple-300 transition-all hover:border-purple-400/60 hover:bg-purple-900/50 hover:text-purple-200 active:scale-95 cursor-pointer"
+              title={isSourceOpen ? "Hide source code" : "View source code"}
+            >
+              <Code2 className="h-3.5 w-3.5 text-purple-400" />
+              <span>{isSourceOpen ? "Hide Source Code" : "Source Code"}</span>
+            </button>
           )}
-        </button>
+          <button
+            onClick={handleCopy}
+            className="flex items-center gap-1.5 rounded-lg border border-zinc-700/60 bg-zinc-800/50 px-2.5 py-1 text-xs font-medium text-zinc-300 transition-all hover:border-purple-500/50 hover:bg-purple-950/30 hover:text-purple-300 active:scale-95 cursor-pointer"
+            title="Copy to clipboard"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-green-400" />
+                <span className="text-green-400">Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5 text-zinc-400 group-hover:text-purple-400" />
+                <span>Copy</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Code Content */}

@@ -5,7 +5,7 @@ export interface DocSection {
   description: string;
   sourceCode?: string;
   content: {
-    type: "markdown" | "code" | "heading" | "table" | "list" | "grid" | "image" | "playground" | "math";
+    type: "markdown" | "code" | "heading" | "table" | "list" | "grid" | "image" | "math";
     heading?: string;
     text?: string;
     code?: string;
@@ -352,7 +352,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import NBEATSModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # changing the activation function of the encoder/decoder to LeakyReLU\r\n>>> model = NBEATSModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=5,\r\n>>>     activation='LeakyReLU'\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[ 929.78509085]\r\n [1013.66339481]\r\n [ 999.8843893 ]\r\n [ 892.66032082]\r\n [ 921.09781534]\r\n [ 950.37965429]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnBEATSModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # changing the activation function of the encoder/decoder to LeakyReLU\r\n>>> model = EnBEATSModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=5,\r\n>>>     activation='LeakyReLU'\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[ 929.78509085]\r\n [1013.66339481]\r\n [ 999.8843893 ]\r\n [ 892.66032082]\r\n [ 921.09781534]\r\n [ 950.37965429]]"
       }
     ]
   },
@@ -439,7 +439,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import NHiTSModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # increasing the number of blocks\r\n>>> model = NHiTSModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     num_blocks=2,\r\n>>>     n_epochs=5,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[958.2354389 ]\r\n [939.23201079]\r\n [987.51425784]\r\n [919.41209025]\r\n [925.09583093]\r\n [938.95625528]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnHiTSModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # increasing the number of blocks\r\n>>> model = EnHiTSModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     num_blocks=2,\r\n>>>     n_epochs=5,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[958.2354389 ]\r\n [939.23201079]\r\n [987.51425784]\r\n [919.41209025]\r\n [925.09583093]\r\n [938.95625528]]"
       }
     ]
   },
@@ -529,7 +529,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import TFTModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # by default, TFTModel is trained using a `QuantileRegression` making it a probabilistic forecasting model\r\n>>> model = TFTModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=5,\r\n>>> )\r\n>>> # future_covariates are mandatory for `TFTModel`\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> # TFTModel is probabilistic by definition; using `num_samples >> 1` to generate probabilistic forecasts\r\n>>> pred = model.predict(6, num_samples=100)\r\n>>> # shape : (forecast horizon, components, num_samples)\r\n>>> pred.all_values().shape\r\n(6, 1, 100)\r\n>>> # showing the first 3 samples for each timestamp\r\n>>> pred.all_values()[:,:,:3]\r\narray([[[-0.06414202, -0.7188093 ,  0.52541292]],\r\n       [[ 0.02928407, -0.40867163,  1.19650033]],\r\n       [[ 0.77252372, -0.50859694,  0.360166  ]],\r\n       [[ 0.9586113 ,  1.24147138, -0.01625545]],\r\n       [[ 1.06863863,  0.2987822 , -0.69213369]],\r\n       [[-0.83076568, -0.25780816, -0.28318784]]])"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnTFTModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # by default, TFTModel is trained using a `QuantileRegression` making it a probabilistic forecasting model\r\n>>> model = EnTFTModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=5,\r\n>>> )\r\n>>> # future_covariates are mandatory for `TFTModel`\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> # TFTModel is probabilistic by definition; using `num_samples >> 1` to generate probabilistic forecasts\r\n>>> pred = model.predict(6, num_samples=100)\r\n>>> # shape : (forecast horizon, components, num_samples)\r\n>>> pred.all_values().shape\r\n(6, 1, 100)\r\n>>> # showing the first 3 samples for each timestamp\r\n>>> pred.all_values()[:,:,:3]\r\narray([[[-0.06414202, -0.7188093 ,  0.52541292]],\r\n       [[ 0.02928407, -0.40867163,  1.19650033]],\r\n       [[ 0.77252372, -0.50859694,  0.360166  ]],\r\n       [[ 0.9586113 ,  1.24147138, -0.01625545]],\r\n       [[ 1.06863863,  0.2987822 , -0.69213369]],\r\n       [[-0.83076568, -0.25780816, -0.28318784]]])"
       }
     ]
   },
@@ -619,7 +619,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import TiDEModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> model = TiDEModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[1008.1667634 ]\r\n [ 997.08337201]\r\n [1017.72035839]\r\n [1005.10790392]\r\n [ 998.90537286]\r\n [1005.91534452]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnTiDEModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> model = EnTiDEModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[1008.1667634 ]\r\n [ 997.08337201]\r\n [1017.72035839]\r\n [1005.10790392]\r\n [ 998.90537286]\r\n [1005.91534452]]"
       }
     ]
   },
@@ -705,7 +705,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import TSMixerModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting temperatures\r\n>>> target = series['T (degC)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future atmospheric pressure (pretending this component is a forecast)\r\n>>> future_cov = series['p (mbar)'][:106]\r\n>>> model = TSMixerModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     use_reversible_instance_norm=True,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[3.92519848]\r\n [4.05650312]\r\n [4.21781987]\r\n [4.29394973]\r\n [4.4122863 ]\r\n [4.42762751]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnTSMixerModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting temperatures\r\n>>> target = series['T (degC)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future atmospheric pressure (pretending this component is a forecast)\r\n>>> future_cov = series['p (mbar)'][:106]\r\n>>> model = EnTSMixerModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     use_reversible_instance_norm=True,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[3.92519848]\r\n [4.05650312]\r\n [4.21781987]\r\n [4.29394973]\r\n [4.4122863 ]\r\n [4.42762751]]"
       }
     ]
   },
@@ -793,7 +793,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import TransformerModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> model = TransformerModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[5.40498034]\r\n [5.36561899]\r\n [5.80616883]\r\n [6.48695488]\r\n [7.63158655]\r\n [5.65417736]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnTransformerModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> model = EnTransformerModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[5.40498034]\r\n [5.36561899]\r\n [5.80616883]\r\n [6.48695488]\r\n [7.63158655]\r\n [5.65417736]]"
       }
     ]
   },
@@ -838,7 +838,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
           "**noise_type** (str) – The type of noise injected into the model input for engression.",
           "**num_samples** (int) – The number of samples drawn from the noise distribution at prediction time for engression.",
           "**input_chunk_length** (int) – Number of past time steps that are fed to the forecasting module at prediction time.",
-          "**model** (str | type[CustomRNNModule]) – Either a string specifying the EnRNN (Engression-enhanced RNN) module type (“EnRNN (Engression-enhanced RNN)”, “LSTM” or “GRU”), or a subclass of CustomRNNModule (the class itself, not an object of the class) with a custom logic.",
+          "**model** (str | type[CustomRNNModule]) – Either a string specifying the EnRNN (Engression-enhanced RNN) module type (“RNN”, “LSTM” or “GRU”), or a subclass of CustomRNNModule (the class itself, not an object of the class) with a custom logic.",
           "**hidden_dim** (int) – Size for feature maps for each hidden EnRNN (Engression-enhanced RNN) layer (\\(h_n\\)).",
           "**n_rnn_layers** (int) – The number of recurrent layers.",
           "**dropout** (float) – Fraction of neurons affected by Dropout.",
@@ -873,7 +873,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import RNNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # `training_length` > `input_chunk_length` to mimic inference constraints\r\n>>> model = RNNModel(\r\n>>>     model=\"EnRNN (Engression-enhanced RNN)\",\r\n>>>     input_chunk_length=6,\r\n>>>     training_length=18,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[ 3.18922903]\r\n [ 1.17791019]\r\n [ 0.39992814]\r\n [ 0.13277921]\r\n [ 0.02523252]\r\n [-0.01829086]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnRNNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # `training_length` > `input_chunk_length` to mimic inference constraints\r\n>>> model = EnRNNModel(\r\n>>>     model=\"RNN\",\r\n>>>     input_chunk_length=6,\r\n>>>     training_length=18,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[ 3.18922903]\r\n [ 1.17791019]\r\n [ 0.39992814]\r\n [ 0.13277921]\r\n [ 0.02523252]\r\n [-0.01829086]]"
       }
     ]
   },
@@ -920,7 +920,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
           "**input_chunk_length** (int) – Number of time steps in the past to take as a model input (per chunk). Applies to the target series, and past and/or future covariates (if the model supports it).",
           "**output_chunk_length** (int) – Number of time steps predicted at once (per chunk) by the internal model. Also, the number of future values from future covariates to use as a model input (if the model supports future covariates). It is not the same as forecast horizon n used in predict(), which is the desired number of prediction points generated using either a one-shot- or autoregressive forecast. Setting n <= output_chunk_length prevents auto-regression. This is useful when the covariates don’t extend far enough into the future, or to prohibit the model from using future values of past and / or future covariates for prediction (depending on the model’s covariate support).",
           "**output_chunk_shift** (int) – Optionally, the number of steps to shift the start of the output chunk into the future (relative to the input chunk end). This will create a gap between the input and output. If the model supports future_covariates, the future values are extracted from the shifted output chunk. Predictions will start output_chunk_shift steps after the end of the target series. If output_chunk_shift is set, the model cannot generate autoregressive predictions (n > output_chunk_length).",
-          "**model** (str | type[CustomBlockRNNModule]) – Either a string specifying the EnRNN (Engression-enhanced RNN) module type (“EnRNN (Engression-enhanced RNN)”, “LSTM” or “GRU”), or a subclass of CustomBlockRNNModule (the class itself, not an object of the class) with a custom logic.",
+          "**model** (str | type[CustomBlockRNNModule]) – Either a string specifying the EnRNN (Engression-enhanced RNN) module type (“RNN”, “LSTM” or “GRU”), or a subclass of CustomBlockRNNModule (the class itself, not an object of the class) with a custom logic.",
           "**hidden_dim** (int) – Size for feature maps for each hidden EnRNN (Engression-enhanced RNN) layer (\\(h_n\\)). In Darts version <= 0.21, hidden_dim was referred as hidden_size.",
           "**n_rnn_layers** (int) – Number of layers in the EnRNN (Engression-enhanced RNN) module.",
           "**hidden_fc_sizes** (list | None) – Sizes of hidden layers connecting the last hidden layer of the EnRNN (Engression-enhanced RNN) module to the output, if any.",
@@ -958,7 +958,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import BlockRNNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> model = BlockRNNModel(\r\n>>>     input_chunk_length=12,\r\n>>>     output_chunk_length=6,\r\n>>>     n_rnn_layers=2,\r\n>>>     n_epochs=50,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[4.97979827]\r\n [3.9707572 ]\r\n [5.27869295]\r\n [5.19697244]\r\n [5.28424783]\r\n [5.22497681]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnBlockRNNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> model = EnBlockRNNModel(\r\n>>>     input_chunk_length=12,\r\n>>>     output_chunk_length=6,\r\n>>>     n_rnn_layers=2,\r\n>>>     n_epochs=50,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[4.97979827]\r\n [3.9707572 ]\r\n [5.27869295]\r\n [5.19697244]\r\n [5.28424783]\r\n [5.22497681]]"
       }
     ]
   },
@@ -1042,7 +1042,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import TCNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # `output_chunk_length` must be strictly smaller than `input_chunk_length`\r\n>>> model = TCNModel(\r\n>>>     input_chunk_length=12,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[-80.48476824]\r\n [-80.47896667]\r\n [-41.77135603]\r\n [-41.76158729]\r\n [-41.76854107]\r\n [-41.78166819]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnTCNModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # `output_chunk_length` must be strictly smaller than `input_chunk_length`\r\n>>> model = EnTCNModel(\r\n>>>     input_chunk_length=12,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[-80.48476824]\r\n [-80.47896667]\r\n [-41.77135603]\r\n [-41.76158729]\r\n [-41.76854107]\r\n [-41.78166819]]"
       }
     ]
   },
@@ -1124,7 +1124,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import DLinearModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> # values corresponding to the forecasted period\r\n>>> model = DLinearModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[667.20957388]\r\n [666.76986848]\r\n [666.67733306]\r\n [666.06625381]\r\n [665.8529289 ]\r\n [665.75320573]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnDLinearModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> # values corresponding to the forecasted period\r\n>>> model = EnDLinearModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[667.20957388]\r\n [666.76986848]\r\n [666.67733306]\r\n [666.06625381]\r\n [665.8529289 ]\r\n [665.75320573]]"
       }
     ]
   },
@@ -1206,7 +1206,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "code",
         "language": "python",
-        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from darts.models import NLinearModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> # values corresponding to the forecasted period\r\n>>> model = NLinearModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[429.56117169]\r\n [428.93264096]\r\n [428.35210616]\r\n [428.13154426]\r\n [427.98781641]\r\n [428.00325481]]"
+        "code": ">>> from darts.datasets import WeatherDataset\r\n>>> from engressionts.models import EnNLinearModel\r\n>>> series = WeatherDataset().load()\r\n>>> # predicting atmospheric pressure\r\n>>> target = series['p (mbar)'][:100]\r\n>>> # optionally, use past observed rainfall (pretending to be unknown beyond index 100)\r\n>>> past_cov = series['rain (mm)'][:100]\r\n>>> # optionally, use future temperatures (pretending this component is a forecast)\r\n>>> future_cov = series['T (degC)'][:106]\r\n>>> # predict 6 pressure values using the 12 past values of pressure and rainfall, as well as the 6 temperature\r\n>>> # values corresponding to the forecasted period\r\n>>> model = EnNLinearModel(\r\n>>>     input_chunk_length=6,\r\n>>>     output_chunk_length=6,\r\n>>>     n_epochs=20,\r\n>>> )\r\n>>> model.fit(target, past_covariates=past_cov, future_covariates=future_cov)\r\n>>> pred = model.predict(6)\r\n>>> print(pred.values())\r\n[[429.56117169]\r\n [428.93264096]\r\n [428.35210616]\r\n [428.13154426]\r\n [427.98781641]\r\n [428.00325481]]"
       }
     ]
   },
@@ -1296,7 +1296,7 @@ export const DOCS_DATA: Record<string, DocSection> = {
       {
         "type": "math",
         "title": "Scaled Error Metrics (MASE / RMSSE / OWA)",
-        "formula": "$$\\text{MASE} = \\frac{\\frac{1}{N} \\sum_{i=1}^{N} |y_i - \\hat{y}_i|}{\\frac{1}{T-1} \sum_{t=2}^{T} |y_t - y_{t-1}|}, \\quad \\text{OWA} = \\frac{1}{2} \\left( \\frac{\\text{sMAPE}}{\\text{sMAPE}_{\\text{naive}}} + \\frac{\\text{MASE}}{\\text{MASE}_{\\text{naive}}} \\right)$$",
+        "formula": "$$\\text{MASE} = \\frac{\\frac{1}{N} \\sum_{i=1}^{N} |y_i - \\hat{y}_i|}{\\frac{1}{T-1} \\sum_{t=2}^{T} |y_t - y_{t-1}|}, \\quad \\text{OWA} = \\frac{1}{2} \\left( \\frac{\\text{sMAPE}}{\\text{sMAPE}_{\\text{naive}}} + \\frac{\\text{MASE}}{\\text{MASE}_{\\text{naive}}} \\right)$$",
         "text": "In-sample naive scaled error metrics comparing model accuracy against baseline persistence."
       },
       {
@@ -1409,7 +1409,12 @@ export const DOCS_DATA: Record<string, DocSection> = {
     "content": [
       {
         "type": "markdown",
-        "text": "TBD"
+        "text": "If you use **engressionts** in your research, please cite our paper:"
+      },
+      {
+        "type": "code",
+        "language": "bibtex",
+        "code": "@article{tomar2026engressionts,\n  title={EngressionTS: Turning Deep Time Series Models into Probabilistic Forecasters},\n  author={Tomar, Anusha and Pathak, Rajdeep and Chakraborty, Tanujit},\n  journal={arXiv preprint arXiv:2611.35695},\n  year={2026}\n}"
       }
     ]
   }
