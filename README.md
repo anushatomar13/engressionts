@@ -55,7 +55,12 @@ pip install -e .
 If you use `engressionts` in your research, please cite our paper:
 
 ```bibtex
-[To be updated]
+@article{tomar2026engressionts,
+  title={EngressionTS: Turning Deep Time Series Models into Probabilistic Forecasters},
+  author={Tomar, Anusha and Pathak, Rajdeep and Chakraborty, Tanujit},
+  journal={arXiv preprint arXiv:2611.35695},
+  year={2026}
+}
 ```
 
 ---
